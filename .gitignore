@@ -28,8 +28,11 @@
 !**/*.sql
 !**/*.csv
 !**/*/Makefile
+!**/*.ico
+
 
 
 # Custom file non ignores
 !**/*/favs.db
+!**/*/finance.db
 

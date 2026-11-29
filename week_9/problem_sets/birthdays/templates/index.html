@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
     <head>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
         <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&display=swap" rel="stylesheet">
@@ -18,19 +18,23 @@
                 <!-- TODO: Create a form for users to submit a name, a month, and a day -->
                  <form action="/" method="POST" style="text-align: left;">
                     {% if not has_name %}
-                        <div class="alert alert-danger alert-dismissible fade show row" role="alert">
-                            <div class="col">
-                                <strong>Name field empty!</strong> Enter a valid name.
-                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <div class="row">
+                                <div class="col">
+                                    <strong>Name field empty!</strong> Enter a valid name.
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
                             </div>
                         </div>
                     {% endif %}
 
                     {% if not has_valid_date %}
-                        <div class="alert alert-danger alert-dismissible fade show row" role="alert">
-                            <div class="col">
-                                <strong>Invalid date!</strong> Enter a valid month and day
-                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <div class="row">
+                                <div class="col">
+                                    <strong>Invalid date!</strong> Enter a valid month and day
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
                             </div>
                         </div>
                     {% endif %}
