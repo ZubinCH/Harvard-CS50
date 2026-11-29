@@ -35,4 +35,5 @@
 # Custom file non ignores
 !**/*/favs.db
 !**/*/finance.db
+!**/*/birthdays.db
 
