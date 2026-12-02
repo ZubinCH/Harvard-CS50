@@ -112,7 +112,35 @@ def quote():
 @app.route("/register", methods=["GET", "POST"])
 def register():
     """Register user"""
-    return apology("TODO")
+    session.clear()
+
+    if request.method == "GET":
+        return render_template("register.html")
+
+    
+    username = request.form.get("username")
+    password = request.form.get("password")
+    confirmation = request.form.get("confirmation")
+
+    if not username:
+        return apology("Invalid username")
+    username = username.strip()
+
+    if not password or not confirmation:
+        return apology("Invalid password")
+
+    if password != confirmation:
+        return apology("Passwords do not match")
+
+    existing = db.execute("SELECT id FROM users WHERE username = ?", username)
+    if existing:
+        return apology("Username already exists")
+
+    password_hash = generate_password_hash(password)
+    db.execute("INSERT INTO users (username, hash) VALUES (?, ?)", username, password_hash)
+
+
+    return redirect("/login")
 
 
 @app.route("/sell", methods=["GET", "POST"])
