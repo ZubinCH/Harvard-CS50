@@ -35,7 +35,32 @@ def after_request(response):
 @login_required
 def index():
     """Show portfolio of stocks"""
-    return apology("TODO")
+    username = db.execute("SELECT username FROM users WHERE id = ?", session["user_id"])[0]["username"]
+    user_id = session["user_id"]
+
+    sold_stocks = db.execute("SELECT purchase_id FROM unloads WHERE user_id = ?", user_id)
+    owned_stocks = db.execute("SELECT id FROM purchases WHERE id NOT IN (?) AND user_id = ?", sold_stocks)
+    portfolio = db.execute("""SELECT symbol, SUM(shares) AS total_shares FROM purchases
+        WHERE id IN (
+            SELECT id FROM purchases WHERE id NOT IN (
+                SELECT purchase_id FROM unloads
+            )
+        )
+        AND user_id = ?
+        GROUP BY symbol
+    """)
+
+    portfolio = db.execute("SELECT symbol, sum(shares) AS total_shares FROM purchases " \
+    "WHERE id IN () " \
+    "AND user_id = ? " \
+    "GROUP BY symbol",
+    owned_stocks, 
+    user_id
+    )
+
+
+
+    return render_template("index.html", username=username, owned_stocks=owned_stocks)
 
 
 @app.route("/buy", methods=["GET", "POST"])
@@ -43,7 +68,6 @@ def index():
 def buy():
     """Buy shares of stock"""
     if request.method == "GET":
-
         symbol = request.args.get("stock_symbol", "").strip()
 
         if not symbol:
