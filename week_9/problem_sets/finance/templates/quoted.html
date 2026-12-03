@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Quoted
+{% endblock %}
+
+{% block main %}
+    <div class="container">
+        <form action="/quote" method="post">
+                <div class="mb-3">
+                    <label for="search_query" class="form-label">Search stocks</label>
+                    <input autocomplete="off" autofocus class="form-control mx-auto w-auto" id="search_query" name="symbol" placeholder="Search" type="text">
+                </div>
+                <button class="btn btn-primary" type="submit">Search</button>
+        </form>
+    </div>
+    <br>
+
+    <div class="mb-3 container center-text" style="padding: 10px; width: 80%">
+        {% if stock_name %}
+        <div class="row border-bottom">
+            <div class="col">
+                <strong>Stock</strong>
+            </div>
+            <div class="col">
+                <storng>Price</storng>
+            </div>
+            <div class="col">
+
+            </div>
+        </div>
+        <div class="row" style="padding: 5px;">
+            <div class="col">
+                <strong>{{ stock_name }}</strong>.
+            </div>
+            <div class="col">
+                {{ price }}
+            </div>
+            <div class="col">
+                <form action="/buy" method="post">
+                    <button class="btn btn-info" name="buy" type="submit">Buy</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+            Data parsing error or invalid symbol
+        {% endif %}
+    </div>
+
+
+{% endblock %}

@@ -106,7 +106,21 @@ def logout():
 @login_required
 def quote():
     """Get stock quote."""
-    return apology("TODO")
+    if request.method == "GET":
+        return render_template("quote.html")
+
+    try:
+        symbol = request.form.get("symbol")
+        if not symbol:
+            return apology("Enter symbol")
+        symbol = symbol.strip()
+        stock = lookup(symbol)
+        if not isinstance(stock, dict):
+            return render_template("quoted.html")
+        return render_template("quoted.html", stock_name=stock["name"], price=usd(stock["price"]))
+    except (ValueError, KeyError):
+        return apology("Invalid search")
+
 
 
 @app.route("/register", methods=["GET", "POST"])
