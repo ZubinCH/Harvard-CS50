@@ -5,66 +5,63 @@
 {% endblock %}
 
 {% block main %}
-    <div class="container mb-3">
-        <div class="row border-bottom">
-            <div class="col"><strong>Symbol</strong></div>
-            <div class="col"><strong>Stock</strong></div>
-            <div class="col"><strong>Price per share</strong></div>
-            <div class="col"><strong>Quantity</strong></div>
-            <div class="col"><strong>Cost</strong></div>
-            <div class="col"></div>
-        </div>
-        <div class="row" style="padding: 5px;">
-            <div class="col">
-                <form action="/quote" method="post">
-                <div class="row">
-                    <div class="col" style="width: 49%;">
-                        {% if stock_symbol %}
-                            <input autocomplete="off" autofocus class="form-control mx-auto" name="symbol" placeholder="Symbol" type="text" value="{{ stock_symbol }}">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-xl-10">
+                <section class="card shadow-sm">
+                    <div class="card-header">
+                        <h1 class="h4 mb-0">Buy stocks</h1>
+                    </div>
+                    <div class="card-body">
+                        <form action="/quote" class="row g-3 align-items-end mb-4" method="post">
+                            <div class="col-12 col-md">
+                                <label class="form-label" for="symbol">Stock symbol</label>
+                                <input autocomplete="off" autofocus class="form-control" id="symbol" name="symbol" placeholder="e.g. AAPL" type="text" value="{{ stock_symbol or '' }}" required>
+                            </div>
+                            <div class="col-12 col-md-auto">
+                                <button class="btn btn-primary w-100" type="submit">Look up stock</button>
+                            </div>
+                        </form>
 
+                        {% if stock_price %}
+                            <form action="/buy" method="post">
+                                <input id="stock_price" name="price_of_stock" type="hidden" value="{{ stock_price }}">
+                                <input id="stock_symbol" name="symbol_of_stock" type="hidden" value="{{ stock_symbol }}">
+
+                                <div class="row g-3 align-items-end border-top pt-4">
+                                    <div class="col-12 col-md-4">
+                                        <div class="form-label">Stock</div>
+                                        <div class="form-control-plaintext fw-semibold">{{ stock_name }}</div>
+                                    </div>
+                                    <div class="col-12 col-sm-6 col-md-2">
+                                        <div class="form-label">Price per share</div>
+                                        <div class="form-control-plaintext">{{ usd(stock_price) }}</div>
+                                    </div>
+                                    <div class="col-12 col-sm-6 col-md-2">
+                                        <label class="form-label" for="quantity">Shares</label>
+                                        <input autocomplete="off" class="form-control" id="quantity" min="1" name="quantity" placeholder="Quantity" required step="1" type="number" value="1">
+                                    </div>
+                                    <div class="col-12 col-sm-6 col-md-2">
+                                        <div class="form-label">Total cost</div>
+                                        <output aria-live="polite" class="form-control-plaintext fw-semibold" id="total_cost"></output>
+                                    </div>
+                                    <div class="col-12 col-sm-6 col-md-2">
+                                        <button class="btn btn-success w-100" type="submit">Buy shares</button>
+                                    </div>
+                                </div>
+                            </form>
                         {% else %}
-                            <input autocomplete="off" autofocus class="form-control mx-auto" name="symbol" placeholder="Symbol" type="text">
+                            <p class="border-top mb-0 pt-3 text-body-secondary">Look up a stock symbol to see its price and buy shares.</p>
                         {% endif %}
                     </div>
-                    <div class="col" style="width: 48%;">
-                        <button class="btn btn-secondary" type="submit">Lookup</button> 
-                    </div>
-                </div>
+                </section>
             </div>
-
-            <form action="/buy" method="post">
-                <div class="col">
-                    {% if stock_name %}
-                        <strong>{{ stock_name }}</strong>
-                    {% else %}
-                        -
-                    {% endif %}
-                </div>
-                <div class="col">
-                    {% if stock_price %}
-                        {{ usd(stock_price) }}
-                        <input id="stock_price" name="price_of_stock" type="hidden" value="{{ stock_price }}">
-                        <input id="stock_price" name="symbol_of_stock" type="hidden" value="{{ stock_symbol }}">
-                    {% else %}
-                        -
-                    {% endif %}
-                </div>
-                <div class="col">
-                    <input autocomplete="off" autofocus class="form-control mx-auto w-auto" name="quantity" placeholder="Number of shares" type="number" value="1">
-                </div>
-                <div class="col" id="total_cost">
-
-                </div>
-                <div class="col">
-                    <button class="btn btn-info" type="submit">Buy</button>
-                </div>
-            </form>
         </div>
-
     </div>
+
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-            const quantityInput = document.querySelector('input[name="quantity"]');
+            const quantityInput = document.getElementById("quantity");
             const stockPriceInput = document.getElementById("stock_price");
             const totalCost = document.getElementById("total_cost");
 

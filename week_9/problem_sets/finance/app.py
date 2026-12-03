@@ -81,12 +81,12 @@ def buy():
     if quantity < 1:
         return apology("Invalid number of shares")
 
-    total_cost = stock["price"] * quantity
+    total_cost = round(stock["price"] * quantity, 2)
     curr_balance = db.execute("SELECT cash FROM users WHERE id = ?", session["user_id"])[0]["cash"]
     if total_cost > curr_balance:
         return apology("Insufficient funds")
 
-    new_balance = curr_balance - total_cost
+    new_balance = round(curr_balance - total_cost, 2)
 
     db.execute("INSERT INTO purchases (user_id, symbol, shares, price) VALUES (?, ?, ?, ?)", 
                session["user_id"], 
