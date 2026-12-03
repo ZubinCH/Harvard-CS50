@@ -62,9 +62,44 @@ def buy():
             usd=usd
         )
 
-    symbol = request.form.get("")
+    symbol = request.form.get("symbol_of_stock", "").strip()
+    if not symbol:
+        return apology("Invalid symbol")
 
-    return apology("TODO")
+    stock = lookup(symbol)
+    if stock is None:
+        return apology("Invalid stock symbol")
+
+    quantity = request.form.get("quantity")
+    if not quantity:
+        return apology("Invalid quantity of stock")
+
+    try:
+        quantity = int(quantity)
+    except ValueError:
+        return apology("Invalid number of shares")
+    if quantity < 1:
+        return apology("Invalid number of shares")
+
+    total_cost = stock["price"] * quantity
+    curr_balance = db.execute("SELECT cash FROM users WHERE id = ?", session["user_id"])[0]["cash"]
+    if total_cost > curr_balance:
+        return apology("Insufficient funds")
+
+    new_balance = curr_balance - total_cost
+
+    db.execute("INSERT INTO purchases (user_id, symbol, shares, price) VALUES (?, ?, ?, ?)", 
+               session["user_id"], 
+               stock["symbol"],
+               quantity,
+               stock["price"]
+    )
+
+    db.execute("UPDATE users SET cash = ? WHERE id = ?", new_balance, session["user_id"])
+    
+    
+
+    return redirect("/")
 
 
 @app.route("/history")
