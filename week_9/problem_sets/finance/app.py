@@ -42,6 +42,27 @@ def index():
 @login_required
 def buy():
     """Buy shares of stock"""
+
+    if request.method == "GET":
+
+        symbol = request.args.get("stock_symbol", "").strip()
+
+        if not symbol:
+            return render_template("buy.html")
+
+        stock = lookup(symbol)
+
+        if stock is None:
+            return apology("Invalid stock symbol")
+
+        return render_template(
+            "buy.html",
+            stock_symbol=stock["symbol"],
+            stock_name=stock["name"],
+            stock_price=stock["price"],
+            usd=usd
+        )
+
     return apology("TODO")
 
 
@@ -110,14 +131,15 @@ def quote():
         return render_template("quote.html")
 
     try:
-        symbol = request.form.get("symbol")
+        symbol = request.form.get("symbol", "").strip()
         if not symbol:
             return apology("Enter symbol")
-        symbol = symbol.strip()
+        
         stock = lookup(symbol)
-        if not isinstance(stock, dict):
+        if stock is None:
             return render_template("quoted.html")
-        return render_template("quoted.html", stock_name=stock["name"], price=usd(stock["price"]))
+        
+        return render_template("quoted.html", stock_symbol=stock["symbol"], stock_name=stock["name"], price=stock["price"], usd=usd)
     except (ValueError, KeyError):
         return apology("Invalid search")
 

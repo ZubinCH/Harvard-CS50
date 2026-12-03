@@ -34,11 +34,14 @@
                 <strong>{{ stock_name }}</strong>.
             </div>
             <div class="col">
-                {{ price }}
+                {{ usd(price) }}
             </div>
             <div class="col">
-                <form action="/buy" method="post">
-                    <button class="btn btn-info" name="buy" type="submit">Buy</button>
+                <form action="/buy" method="get">
+                    <input name="stock_symbol" type="hidden" value="{{ stock_symbol }}">
+                    <input name="stock_name" type="hidden" value="{{ stock_name }}">
+                    <input name="stock_price" type="hidden" value="{{ price }}">
+                    <button class="btn btn-info" type="submit">Buy</button>
                 </form>
             </div>
         </div>
