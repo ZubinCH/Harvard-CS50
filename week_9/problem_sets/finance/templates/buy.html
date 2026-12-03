@@ -18,15 +18,15 @@
             <div class="col">
                 <form action="/quote" method="post">
                 <div class="row">
-                    <div class="col">
+                    <div class="col" style="width: 49%;">
                         {% if stock_symbol %}
-                            <input autocomplete="off" autofocus class="form-control mx-auto w-auto" name="symbol" placeholder="Symbol" type="text" value="{{ stock_symbol }}">
+                            <input autocomplete="off" autofocus class="form-control mx-auto" name="symbol" placeholder="Symbol" type="text" value="{{ stock_symbol }}">
 
                         {% else %}
-                            <input autocomplete="off" autofocus class="form-control mx-auto w-auto" name="symbol" placeholder="Symbol" type="text">
+                            <input autocomplete="off" autofocus class="form-control mx-auto" name="symbol" placeholder="Symbol" type="text">
                         {% endif %}
                     </div>
-                    <div class="col">
+                    <div class="col" style="width: 48%;">
                         <button class="btn btn-secondary" type="submit">Lookup</button> 
                     </div>
                 </div>

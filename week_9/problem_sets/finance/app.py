@@ -42,7 +42,6 @@ def index():
 @login_required
 def buy():
     """Buy shares of stock"""
-
     if request.method == "GET":
 
         symbol = request.args.get("stock_symbol", "").strip()
@@ -62,6 +61,8 @@ def buy():
             stock_price=stock["price"],
             usd=usd
         )
+
+    symbol = request.form.get("")
 
     return apology("TODO")
 
