@@ -38,29 +38,19 @@ def index():
     username = db.execute("SELECT username FROM users WHERE id = ?", session["user_id"])[0]["username"]
     user_id = session["user_id"]
 
-    sold_stocks = db.execute("SELECT purchase_id FROM unloads WHERE user_id = ?", user_id)
-    owned_stocks = db.execute("SELECT id FROM purchases WHERE id NOT IN (?) AND user_id = ?", sold_stocks)
-    portfolio = db.execute("""SELECT symbol, SUM(shares) AS total_shares FROM purchases
-        WHERE id IN (
-            SELECT id FROM purchases WHERE id NOT IN (
-                SELECT purchase_id FROM unloads
-            )
-        )
-        AND user_id = ?
+    portfolio = db.execute("""
+        SELECT symbol, SUM(shares) AS net_shares
+        FROM (
+            SELECT symbol, shares FROM purchases WHERE purchases.user_id = ?
+            UNION ALL
+            SELECT symbol, -shares FROM unloads WHERE purchases.user_id = ?
+        ) AS combined_trades
         GROUP BY symbol
-    """)
-
-    portfolio = db.execute("SELECT symbol, sum(shares) AS total_shares FROM purchases " \
-    "WHERE id IN () " \
-    "AND user_id = ? " \
-    "GROUP BY symbol",
-    owned_stocks, 
-    user_id
+    """,
+    user_id, user_id
     )
 
-
-
-    return render_template("index.html", username=username, owned_stocks=owned_stocks)
+    return render_template("index.html", username=username, portfolio=portfolio)
 
 
 @app.route("/buy", methods=["GET", "POST"])
