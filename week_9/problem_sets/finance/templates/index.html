@@ -39,9 +39,8 @@
                                     <td>{{ usd(stock["price"]) }}</td>
                                     <td>{{ usd(stock["total_value"]) }}</td>
                                     <td>
-                                        <form action="/buy" method="get">
+                                        <form action="/sell" method="get">
                                             <input type="hidden" name="symbol" value='{{ stock["symbol"] }}'>
-                                            <input type="hidden" name="shares" value='{{ stock["net_shares"] }}'>
                                             <button type="submit" class="btn btn-secondary">Sell</button>
                                         </form>
                                     </td>

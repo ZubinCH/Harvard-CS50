@@ -70,7 +70,7 @@ def index():
         portfolio=portfolio, 
         total_value=total_value,
         usd=usd
-        )
+    )
 
 
 @app.route("/buy", methods=["GET", "POST"])
@@ -136,11 +136,29 @@ def buy():
     return redirect("/")
 
 
-@app.route("/history")
+@app.route("/history", methods=["GET"])
 @login_required
 def history():
     """Show history of transactions"""
-    return apology("TODO")
+    transactions = db.execute("""
+    SELECT symbol, shares, price, transacted 
+    FROM (
+        SELECT symbol, shares, price, transacted FROM purchases WHERE user_id = ?
+        UNION ALL
+        SELECT symbol, -shares, price, transacted FROM unloads WHERE user_id = ?
+    ) AS combined_trades
+    ORDER BY transacted DESC
+    """,
+    session["user_id"], session["user_id"])
+
+    for transaction in transactions:
+        if transaction["shares"] < 0:
+            transaction["type"] = "Sold"
+        else:
+            transaction["type"] = "Bought"
+
+
+    return render_template("history.html", transactions=transactions)
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -178,8 +196,7 @@ def login():
         return redirect("/")
 
     # User reached route via GET (as by clicking a link or via redirect)
-    else:
-        return render_template("login.html")
+    return render_template("login.html")
 
 
 @app.route("/logout")
@@ -253,4 +270,60 @@ def register():
 @login_required
 def sell():
     """Sell shares of stock"""
-    return apology("TODO")
+    if request.method == "GET":
+        symbol = request.args.get("symbol", "").strip()
+        if not symbol:
+            return render_template("sell.html")
+        stock = lookup(symbol)
+        if stock is None:
+            return render_template("sell.html")
+
+        return render_template("sell.html", stock=stock)
+
+    symbol = request.form.get("symbol", "").strip()
+    shares = request.form.get("shares")
+
+    if not symbol or not shares:
+        return apology("Please fill all details in form")
+
+    try:
+        shares = int(shares)
+    except ValueError:
+        return apology("Invalid shares")
+    if shares < 1:
+        return apology("Invalid shares")
+
+    result = db.execute("""
+            SELECT COALESCE(SUM(shares), 0) AS net_shares
+            FROM (
+                SELECT shares FROM purchases WHERE user_id = ? AND symbol = ?
+                UNION ALL
+                SELECT -shares FROM unloads WHERE user_id = ? AND symbol = ?
+            ) AS combined_trades
+        """,
+        session["user_id"], symbol, session["user_id"], symbol
+        )
+
+    shares_held = result[0]["net_shares"]
+
+    if shares > shares_held:
+        return apology("You don't own this many shares")
+
+    stock = lookup(symbol)
+    if stock is None:
+        return apology("Invalid symbol")
+
+    total_value = stock["price"] * shares
+
+    balance = db.execute("SELECT cash FROM users WHERE id = ?", session["user_id"])[0]["cash"]
+
+    balance += total_value
+    db.execute("UPDATE users SET cash = ? WHERE id = ?", balance, session["user_id"])
+    db.execute("INSERT INTO unloads (user_id, symbol, shares, price) VALUES (?, ?, ?, ?)",
+        session["user_id"],
+        stock["symbol"], 
+        shares, 
+        stock["price"]
+    )
+
+    return redirect("/")
