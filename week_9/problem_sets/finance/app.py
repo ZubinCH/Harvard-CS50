@@ -37,20 +37,40 @@ def index():
     """Show portfolio of stocks"""
     username = db.execute("SELECT username FROM users WHERE id = ?", session["user_id"])[0]["username"]
     user_id = session["user_id"]
+    user_balance = db.execute("SELECT cash FROM users WHERE id = ?", user_id)[0]["cash"]
 
     portfolio = db.execute("""
         SELECT symbol, SUM(shares) AS net_shares
         FROM (
-            SELECT symbol, shares FROM purchases WHERE purchases.user_id = ?
+            SELECT symbol, shares FROM purchases WHERE user_id = ?
             UNION ALL
-            SELECT symbol, -shares FROM unloads WHERE purchases.user_id = ?
+            SELECT symbol, -shares FROM unloads WHERE user_id = ?
         ) AS combined_trades
         GROUP BY symbol
     """,
     user_id, user_id
     )
 
-    return render_template("index.html", username=username, portfolio=portfolio)
+    total_value = 0
+
+    for stocks in portfolio:
+        stock = lookup(stocks["symbol"])
+        if stock is None:
+            continue
+
+        stocks["total_value"] = stock["price"] * stocks["net_shares"]
+        stocks["name"] = stock["name"]
+        stocks["price"] = stock["price"]
+        total_value += stocks["total_value"]
+
+
+    return render_template("index.html", 
+        username=username, 
+        user_balance=user_balance, 
+        portfolio=portfolio, 
+        total_value=total_value,
+        usd=usd
+        )
 
 
 @app.route("/buy", methods=["GET", "POST"])
