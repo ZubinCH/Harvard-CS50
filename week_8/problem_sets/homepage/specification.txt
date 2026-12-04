@@ -1,0 +1,3 @@
+HTML tags: header, main, footer, nav, div, section, form, input, h1, h3, button
+CSS: body, head, footer div, section p a, section p:hover
+JavaScript: Used in search bar for querying results, and for finding attributes and text
