@@ -1,6 +1,6 @@
 mass = int(input("m: "))
 
-C = 3.0 * 10 ** 8
+C = 300000000
 
 E = mass * C ** 2
 
