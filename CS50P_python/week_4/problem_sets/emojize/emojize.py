@@ -1,0 +1,2 @@
+from emojize import *
+
