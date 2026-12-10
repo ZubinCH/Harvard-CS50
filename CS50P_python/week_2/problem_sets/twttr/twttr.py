@@ -1,8 +1,14 @@
-VOWELS = ['a', 'e', 'i', 'o', 'u']
+def main():
+    phrase = input("Input: ").strip()
+    print(f"Output: {shorten(phrase)}")
+    return
+    
 
-phrase = input("Input: ").strip()
+def shorten(word: str) -> str:
+    VOWELS = ['a', 'e', 'i', 'o', 'u']
+    for vowel in VOWELS:
+        word = word.replace(vowel, "")
+    return word
 
-for vowel in VOWELS:
-    phrase = phrase.replace(vowel, "")
-
-print(f"Output: {phrase}")
+if __name__ == "__main__":
+    main()
