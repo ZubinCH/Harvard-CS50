@@ -11,19 +11,20 @@ def main():
     print(gauge(percentage))
 
 
-def convert(fraction):
+def convert(fraction: str) -> int:
     X, Y = fraction.split('/')
-    X = int(X), Y = int(Y)
+    X = int(X)
+    Y = int(Y)
     result = round(X / Y * 100.0)
     if result < 0.0 or result > 100.0:
         raise ValueError
     return result
 
 
-def gauge(percentage: str) -> str:
-    if percentage >= 99.0:
+def gauge(percentage: int) -> str:
+    if percentage >= 99:
         return "F"
-    elif percentage <= 1.0:
+    elif percentage <= 1:
         return "E"
     return f"{percentage}%"
 
