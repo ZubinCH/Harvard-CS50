@@ -10,14 +10,14 @@ import sys
 
 
 def main():
-    print(count(input("Text: ")).strip())
+    print(count(input("Text: ").strip()))
 
 
-def count(s):
-    ...
+def count(s: str) -> int:
+    pattern = r"(?<![a-z])um(?![a-z])"
 
-
-
+    matches = re.findall(pattern, s, re.IGNORECASE)
+    return len(matches)
 
 if __name__ == "__main__":
     main()
