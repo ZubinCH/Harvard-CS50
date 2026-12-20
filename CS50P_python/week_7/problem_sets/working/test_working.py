@@ -1,0 +1,13 @@
+from working import convert
+
+def test_valid_pattern():
+    ...
+
+def test_invalid_pattern():
+    ...
+
+def test_valid_conditionals():
+    ...
+
+def test_invalid_conditionals():
+    ...

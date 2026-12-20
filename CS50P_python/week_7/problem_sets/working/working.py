@@ -10,7 +10,7 @@ import sys
 
 
 def main():
-    print(convert(input("Hours: ")))
+    print(convert(input("Hours: ").strip()))
 
 
 
@@ -21,6 +21,8 @@ def convert(s: str) -> str:
         return("Valid")
     else:
         raise ValueError
+
+     
 
 
 
