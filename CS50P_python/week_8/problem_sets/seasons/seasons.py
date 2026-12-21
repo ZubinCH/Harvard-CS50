@@ -17,8 +17,9 @@ import sys
 
 def main():
     birth_date = input("Date of birth: ").strip()
+
     try:
-        print(convert(days(birth_date)).capitalize())
+        print(convert(days(birth_date)))
     except ValueError:
         sys.exit("Invalid format")
 
@@ -38,8 +39,11 @@ def days(birth_date: str) -> int:
 
 # Convert days to minutes in English words
 def convert(days: int) -> str:
+    if not isinstance(days, int):
+        raise ValueError
+
     minutes = days * 24 * 60
-    return inflect.engine().number_to_words(minutes, andword="")
+    return inflect.engine().number_to_words(minutes, andword="").capitalize() + " minutes"
 
 
 
