@@ -1,2 +1,19 @@
 Potential ideas:
 
+Scripting and automation:
+    - Discord chat bot
+    - Web scraping tool
+
+Data analysis and visualisation
+    - Analyse a data set and visualise it
+
+Math and computation:
+    - Build a linear algebra library that doesn't use numpy (OOP)
+    - Build neural network mathematics
+
+Cybersecurity and networking:
+    - Port scanner
+    - Log data and changes
+
+
+
